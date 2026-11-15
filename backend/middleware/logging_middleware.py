@@ -11,6 +11,20 @@ from backend.utils.request_context import get_request_id
 
 logger = get_logger("middleware")
 
+# Parametri dell'indirizzo che non devono finire nei log: il Portal apre l'app con ?token=<JWT>,
+# che resta valido per ore e darebbe accesso a chiunque legga il file di log.
+SENSITIVE_QUERY_PARAMS = {"token", "access_token", "id_token", "refresh_token", "code", "client_secret", "secret", "password"}
+
+
+def redact_query(params) -> str:
+    """Query string per i log, con i valori dei parametri sensibili sostituiti da ***."""
+    from urllib.parse import urlencode
+
+    return urlencode(
+        [(k, "***" if k.lower() in SENSITIVE_QUERY_PARAMS else v) for k, v in params.multi_items()],
+        safe="*",
+    )
+
 
 class LoggingMiddleware(BaseHTTPMiddleware):
     """
@@ -39,7 +53,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
         # Extract request info
         method = request.method
         path = request.url.path
-        query = str(request.query_params) if request.query_params else ""
+        query = redact_query(request.query_params) if request.query_params else ""
         client_ip = request.client.host if request.client else "unknown"
         
         # Log request
