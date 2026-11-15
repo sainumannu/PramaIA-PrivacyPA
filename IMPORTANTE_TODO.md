@@ -1,0 +1,26 @@
+# IMPORTANTE — cose da fare: PrivacyManager
+
+**Aggiornato:** 15 novembre 2026 · **Per:** il team di PrivacyManager
+
+Questo file elenca quello che il team di PrivacyManager deve ancora fare per rispettare le regole comuni della piattaforma PramaIA. Le regole, con il perché e gli esempi, sono in [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): i numeri tra parentesi rimandano lì. Quando un punto è fatto, segnatelo qui.
+
+## Da fare
+
+- [ ] **Catalogo per il Copilot** (regole 4 e 5). Esporre `GET /api/copilot/catalog` e `GET /api/copilot/operations/{id}` secondo il contratto [`COPILOT_API.md`](../PramaIA-SysAdmin2/docs/COPILOT_API.md), con `risk`, `confirm` e `sensitive` corretti, `x-copilot.classification` per operazione e `x-personal: true` sui campi con dati personali.
+- [ ] **Permessi controllati sul server** (regola 3). Prima che l'app venga abilitata nel Copilot, verificare che:
+   - ogni pagina o sezione riservata a un ruolo abbia i propri endpoint protetti con lo stesso ruolo;
+   - le scritture di configurazione richiedano il ruolo di configurazione o di amministratore;
+   - le liste filtrino i record per utente sul server, non nell'interfaccia;
+   - un'operazione non permessa risponda 403, con un test per un utente normale (403) e per un amministratore (200).
+- [ ] **Nuovo installer** (regola 7). Le correzioni già fatte (sotto) arrivano alle installazioni solo con un nuovo installer: alzare la versione, metterlo nella cartella `installer_output` letta dal pacchetto Platform, e dopo l'installazione svuotare o archiviare in un posto riservato i log vecchi, che contengono ancora i token (verifica: `findstr /S /C:"token=eyJ" *.log` non trova nulla).
+
+## Già fatto
+
+- [x] Controllo di `aud` (regola 1): c'era già.
+- [x] Nessun token nei log (regola 2): `redact_query()` nel middleware, `access_log=False`, test: commit `c3256eb`.
+
+## Riferimenti
+
+- [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): le regole condivise tra le app
+- [`PramaIA-Copilot/docs/SEGNALAZIONE_PERMESSI_E_TOKEN.md`](../PramaIA-Copilot/docs/SEGNALAZIONE_PERMESSI_E_TOKEN.md): segnalazione su permessi e token nei log
+- [`PramaIA-SysAdmin2/docs/COPILOT_API.md`](../PramaIA-SysAdmin2/docs/COPILOT_API.md): contratto del catalogo `pramaia-copilot/1`
