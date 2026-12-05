@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models.license_log import LicenseLog
 from backend.services.portal_license_client import PortalLicenseClient
+from backend.services import machine_id
 
 logger = logging.getLogger(__name__)
 
@@ -120,16 +121,8 @@ class LicenseService:
     
     @classmethod
     def _get_local_fingerprint(cls) -> str:
-        """
-        Genera fingerprint dell'ambiente locale.
-        Combina hostname, MAC address principale, OS.
-        """
-        import uuid
-        hostname = platform.node()
-        mac = hex(uuid.getnode())
-        os_info = platform.system()
-        raw = f"{hostname}|{mac}|{os_info}"
-        return hashlib.sha256(raw.encode()).hexdigest()
+        """Fingerprint della macchina: UUID di sistema del firmware (vedi machine_id.py)."""
+        return machine_id.machine_fingerprint()
     
     @classmethod
     def _get_deployment_type(cls) -> str:
@@ -283,7 +276,7 @@ class LicenseService:
     @classmethod
     def _validate_environment(cls, env: dict, local_fp: str, local_dt: str) -> None:
         """Valida fingerprint e deployment type."""
-        if "fingerprint" in env and env["fingerprint"] != local_fp:
+        if "fingerprint" in env and not machine_id.fingerprint_matches(env["fingerprint"], local_fp):
             raise ValueError(
                 f"Environment fingerprint mismatch: expected {env['fingerprint']}, got {local_fp}"
             )

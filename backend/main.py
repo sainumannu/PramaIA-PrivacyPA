@@ -181,6 +181,8 @@ register_error_handlers(app)
 
 # Setup router DEVE essere registrato per primo (accessibile anche senza config)
 app.include_router(setup_router.router)
+from backend.routers import fingerprint_router  # noqa: E402
+app.include_router(fingerprint_router.router)  # GET /api/system/fingerprint (licenze)
 app.include_router(health_router.router)
 
 app.include_router(example_router.router)
