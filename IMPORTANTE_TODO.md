@@ -1,6 +1,6 @@
 # IMPORTANTE — cose da fare: PrivacyManager
 
-**Aggiornato:** 15 novembre 2026 · **Per:** il team di PrivacyManager
+**Aggiornato:** 7 dicembre 2026 · **Per:** il team di PrivacyManager
 
 Questo file elenca quello che il team di PrivacyManager deve ancora fare per rispettare le regole comuni della piattaforma PramaIA. Le regole, con il perché e gli esempi, sono in [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): i numeri tra parentesi rimandano lì. Quando un punto è fatto, segnatelo qui.
 
@@ -13,6 +13,7 @@ Questo file elenca quello che il team di PrivacyManager deve ancora fare per ris
    - le liste filtrino i record per utente sul server, non nell'interfaccia;
    - un'operazione non permessa risponda 403, con un test per un utente normale (403) e per un amministratore (200).
 - [ ] **Nuovo installer** (regola 7). Le correzioni già fatte (sotto) arrivano alle installazioni solo con un nuovo installer: alzare la versione, metterlo nella cartella `installer_output` letta dal pacchetto Platform, e dopo l'installazione svuotare o archiviare in un posto riservato i log vecchi, che contengono ancora i token (verifica: `findstr /S /C:"token=eyJ" *.log` non trova nulla).
+- [ ] **Collegamento al Portal su richiesta dell'app** (regola 13). Se nel `.env` manca `APP_CLIENT_SECRET`, l'app deve chiedere da sola al Portal di essere collegata (`POST /api/public/app-link/requests`) e aspettare l'approvazione, invece di cercare una licenza locale e finire in sola lettura senza spiegare perché. All'admin dell'app va mostrato il motivo (in attesa di approvazione, non registrata, rifiutata), con «Richiedi di nuovo». Implementazione di riferimento: HelpDesk 2.0.11, `backend/services/portal_link.py`. Senza questo, se l'app è installata su un server diverso dal Portal non riceve la licenza finché qualcuno non copia il secret a mano.
 
 ## Già fatto
 
