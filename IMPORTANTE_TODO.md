@@ -1,6 +1,6 @@
 # IMPORTANTE — cose da fare: PrivacyManager
 
-**Aggiornato:** 7 dicembre 2026 · **Per:** il team di PrivacyManager
+**Aggiornato:** 15 dicembre 2026 · **Per:** il team di PrivacyManager
 
 Questo file elenca quello che il team di PrivacyManager deve ancora fare per rispettare le regole comuni della piattaforma PramaIA. Le regole, con il perché e gli esempi, sono in [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): i numeri tra parentesi rimandano lì. Quando un punto è fatto, segnatelo qui.
 
@@ -14,6 +14,13 @@ Questo file elenca quello che il team di PrivacyManager deve ancora fare per ris
    - un'operazione non permessa risponda 403, con un test per un utente normale (403) e per un amministratore (200).
 - [ ] **Nuovo installer** (regola 7). Le correzioni già fatte (sotto) arrivano alle installazioni solo con un nuovo installer: alzare la versione, metterlo nella cartella `installer_output` letta dal pacchetto Platform, e dopo l'installazione svuotare o archiviare in un posto riservato i log vecchi, che contengono ancora i token (verifica: `findstr /S /C:"token=eyJ" *.log` non trova nulla).
 - [ ] **Collegamento al Portal su richiesta dell'app** (regola 13). Se nel `.env` manca `APP_CLIENT_SECRET`, l'app deve chiedere da sola al Portal di essere collegata (`POST /api/public/app-link/requests`) e aspettare l'approvazione, invece di cercare una licenza locale e finire in sola lettura senza spiegare perché. All'admin dell'app va mostrato il motivo (in attesa di approvazione, non registrata, rifiutata), con «Richiedi di nuovo». Implementazione di riferimento: HelpDesk 2.0.11, `backend/services/portal_link.py`. Senza questo, se l'app è installata su un server diverso dal Portal non riceve la licenza finché qualcuno non copia il secret a mano.
+- [ ] **Verifica della licenza** (regola 15). Copiare le correzioni dal template (commit `b6eee3c`), tutte insieme, con i relativi test. Restano da sistemare:
+  - Date senza ora (`"2030-12-31"`) o senza fuso: oggi il confronto con l'ora UTC dà errore e la verifica non riesce mai. Una scadenza vale fino alla fine del giorno, un'emissione dal suo inizio, senza fuso si intende UTC (`_parse_validity_date`, `_validate_dates`).
+  - Stesse regole per la copia locale `license_cache.json`, usata quando il Portal non risponde (`_load_local_or_fail` in `portal_license_client.py`).
+  - `max_version` è un massimo: `"999.x"`, che il Portal usa per «qualunque versione», oggi viene rifiutato; anche `"*"` deve valere sempre (`_version_tuple`, `_validate_version`).
+  - `LicenseService.APP_VERSION` è fisso a `"1.0.0"`: deve dare la versione installata (nel template `backend/version.py`, che legge `version.txt` scritto da `build-release.ps1` e installato da `installer.iss`).
+  - Un file di licenza locale con firma errata, o senza firma, deve dare `SIGNATURE_INVALID` e non `LICENSE_MISSING`, con e senza Portal configurato (`LicenseSignatureError`, `_signature_invalid`).
+  - Verifica: nel log di avvio compare `✅ License valid`.
 
 ## Già fatto
 
