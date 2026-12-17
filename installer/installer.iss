@@ -20,6 +20,8 @@
 #define AppUrl         "http://127.0.0.1:8003/"
 
 [Setup]
+SetupIconFile=pramaia-icon.ico
+UninstallDisplayIcon={app}\pramaia-icon.ico
 AppId={{2A3A0010-030D-4FCF-B8D9-DEEECE1B47BC}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
@@ -58,6 +60,7 @@ Name: "installservice";   Description: "Installa come servizio Windows";  GroupD
 Name: "desktopicon";      Description: "Crea icona sul Desktop";         GroupDescription: "Icone aggiuntive:"
 
 [Files]
+Source: "pramaia-icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 ; --- nssm.exe (Windows Service wrapper) ---
 Source: "nssm.exe";                              DestDir: "{app}";           Flags: ignoreversion skipifsourcedoesntexist; Components: service
 
@@ -88,12 +91,12 @@ Name: "{app}\data";        Flags: uninsneveruninstall
 Name: "{app}\backups";     Flags: uninsneveruninstall
 
 [Icons]
-Name: "{group}\{#MyAppName}";         Filename: "{#AppUrl}";                Tasks: installservice
-Name: "{group}\{#MyAppName}";         Filename: "{app}\start-service.cmd";  Tasks: not installservice
-Name: "{group}\Apri interfaccia web"; Filename: "{#AppUrl}";                Tasks: not installservice
+Name: "{group}\{#MyAppName}";         Filename: "{#AppUrl}";                Tasks: installservice; IconFilename: "{app}\pramaia-icon.ico"
+Name: "{group}\{#MyAppName}";         Filename: "{app}\start-service.cmd";  Tasks: not installservice; IconFilename: "{app}\pramaia-icon.ico"
+Name: "{group}\Apri interfaccia web"; Filename: "{#AppUrl}";                Tasks: not installservice; IconFilename: "{app}\pramaia-icon.ico"
 Name: "{group}\Disinstalla";          Filename: "{uninstallexe}"
-Name: "{commondesktop}\{#MyAppName}"; Filename: "{#AppUrl}";                Tasks: desktopicon and installservice
-Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\start-service.cmd";  Tasks: desktopicon and not installservice
+Name: "{commondesktop}\{#MyAppName}"; Filename: "{#AppUrl}";                Tasks: desktopicon and installservice; IconFilename: "{app}\pramaia-icon.ico"
+Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\start-service.cmd";  Tasks: desktopicon and not installservice; IconFilename: "{app}\pramaia-icon.ico"
 
 [Run]
 ; Scrive .env (segreto JWT + URL del Portal) e blinda i permessi di cartella/.env

@@ -121,6 +121,7 @@ if (-not $SkipBackend) {
     & "$ROOT\.venv\Scripts\pyinstaller.exe" `
         --name "PramaIA-PrivacyManager" `
         --onedir `
+        --icon "$PSScriptRoot\pramaia-icon.ico" `
         --console `
         --add-data "$ROOT\frontend\build;frontend\build" `
         --hidden-import=aiosqlite `
