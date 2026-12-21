@@ -449,7 +449,7 @@ async def api(world, monkeypatch):
         yield client
 
 
-ADMIN = {"X-Test-User": json.dumps({"sub": "adm", "email": "adm@example.org", "app_admin_for": ["privacypa"]})}
+ADMIN = {"X-Test-User": json.dumps({"sub": "adm", "email": "adm@example.org", "app_admin_for": ["PramaIA-PrivacyManager"]})}
 USER = {"X-Test-User": json.dumps({"sub": "u", "email": "u@example.org", "roles": []})}
 
 

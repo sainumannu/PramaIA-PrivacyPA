@@ -14,7 +14,7 @@ from fastapi import HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 
-from backend.auth.portal_jwt import get_current_user
+from backend.auth.portal_jwt import get_current_user, own_app_id
 from backend.db.database import get_db
 from backend.models.permissions_models import UserAppRole, AppPermission, AppRole
 
@@ -58,10 +58,10 @@ def is_tenant_admin(user_data: Dict[str, Any], tenant_id: Optional[str] = None) 
 
 def is_app_admin(user_data: Dict[str, Any], app_id: Optional[str] = None) -> bool:
     """
-    Check if user is App Admin.
-    
-    If app_id is provided, checks if user is admin of that specific app.
-    Otherwise, checks if user is admin of ANY app.
+    Check if user is App Admin of `app_id` (default: this app).
+
+    The token lists every app the user administers: being admin of another app
+    gives no rights here, so there is no "admin of any app" check.
     
     JWT contains 'app_admin_for': ["app1", "app2", ...] array.
     """
@@ -71,10 +71,7 @@ def is_app_admin(user_data: Dict[str, Any], app_id: Optional[str] = None) -> boo
     
     app_admin_for = user_data.get("app_admin_for", [])
     
-    if app_id is None:
-        return len(app_admin_for) > 0
-    
-    return app_id in app_admin_for
+    return (app_id or own_app_id()) in app_admin_for
 
 
 def get_user_tenant_id(user_data: Dict[str, Any]) -> Optional[str]:
