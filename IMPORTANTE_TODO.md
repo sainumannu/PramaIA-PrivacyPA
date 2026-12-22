@@ -1,11 +1,13 @@
 # IMPORTANTE — cose da fare: PrivacyManager
 
-**Aggiornato:** 15 dicembre 2026 · **Per:** il team di PrivacyManager
+**Aggiornato:** 22 dicembre 2026 · **Per:** il team di PrivacyManager
 
 Questo file elenca quello che il team di PrivacyManager deve ancora fare per rispettare le regole comuni della piattaforma PramaIA. Le regole, con il perché e gli esempi, sono in [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): i numeri tra parentesi rimandano lì. Quando un punto è fatto, segnatelo qui.
 
 ## Da fare
 
+- [ ] **Note di versione** (regola 19). Pubblicare `GET /changelog.json` (di solito il file `frontend/public/changelog.json`) nel formato `pramaia-changelog/1`, con le note della versione attuale scritte per l'utente, in italiano e in inglese. A ogni rilascio aggiungere in cima la nuova versione, con lo stesso numero riportato da `/api/health`. Dal Portal 1.2.0 le novità compaiono all'accesso a chi usa l'app, e nello storico del pulsante **Novità**. Formato e regole: [`PramaIA-Portal/NOTE_DI_VERSIONE.md`](../PramaIA-Portal/NOTE_DI_VERSIONE.md). Verifica: `http://<app>/changelog.json` risponde con il JSON, non con la pagina dell'interfaccia.
+- [ ] **Indirizzo del Portal dal registro** (regola 20). Al 22/12/2026 il `.env` installato ha `PORTAL_URL=http://localhost:3080`, con anche la porta sbagliata (il Portal è sulla 8091): sui PC degli utenti «Esci» e «Vai al Portal» non portano al Portal. Nell'installer: leggere `HKLM\SOFTWARE\PramaIA\Portal` (valori `Url` e `Port`, vista a 64 bit) e scrivere `PORTAL_URL` = `Url` e `PORTAL_API_URL` = `http://localhost:<Port>`; se la chiave manca, chiedere l'indirizzo come campo obbligatorio e rifiutare localhost; in aggiornamento correggere un `PORTAL_URL` su localhost. Funzioni pronte nella `installer_lib.iss` del template. Verifica: da un altro PC, «Esci» porta al Portal. Correggere anche il fallback `http://localhost:3080` in `frontend/src/services/runtimeConfig.ts`.
 - [ ] **Catalogo per il Copilot** (regole 4 e 5). Esporre `GET /api/copilot/catalog` e `GET /api/copilot/operations/{id}` secondo il contratto [`COPILOT_API.md`](../PramaIA-SysAdmin2/docs/COPILOT_API.md), con `risk`, `confirm` e `sensitive` corretti, `x-copilot.classification` per operazione e `x-personal: true` sui campi con dati personali.
 - [ ] **Permessi controllati sul server** (regola 3). Prima che l'app venga abilitata nel Copilot, verificare che:
    - ogni pagina o sezione riservata a un ruolo abbia i propri endpoint protetti con lo stesso ruolo;
