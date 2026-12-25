@@ -259,6 +259,10 @@ async def health():
 # (Starlette instrada nell'ordine di registrazione, non per specificità).
 # ----------------------------------------------------------------------------
 def _resource_path(*parts: str) -> str:
+        # Il frontend legge il token anche da #token= (authGuard.takeTokenFromUrl): il Portal
+        # smette di metterlo nella query string (PramaIA-Portal/TOKEN_NEL_FRAMMENTO.md).
+        # Toglierlo solo insieme a quella lettura, altrimenti nessuno entra più dal Portal.
+        "token_in_fragment": True,
     import sys
 
     base = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__ + "/.."))

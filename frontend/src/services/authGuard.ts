@@ -1,8 +1,11 @@
 /**
  * authGuard — legge il token JWT emesso da PramaIA Portal.
  *
- * Il Portal invia il token come query param ?token=<JWT> al primo redirect,
- * oppure lo trova già in localStorage da una sessione precedente.
+ * Il Portal invia il token al primo redirect nel frammento (#token=<JWT>), che il browser non
+ * manda al server, oppure come query param (?token=<JWT>) finché non ha letto dall'health che
+ * l'app accetta il frammento ("token_in_fragment": true in GET /api/health). Vanno accettati
+ * entrambi: specifica in PramaIA-Portal/TOKEN_NEL_FRAMMENTO.md. Altrimenti il token è già in
+ * localStorage da una sessione precedente.
  */
 
 import { setLanguageFromToken } from '../i18n/i18n';
@@ -58,14 +61,29 @@ function isTokenExpired(token: string): boolean {
   }
 }
 
+/**
+ * Token arrivato dal Portal nell'indirizzo, e l'indirizzo senza token. Il frammento ha la
+ * precedenza; il resto del frammento si conserva (il Portal accoda token= a quello che c'è già).
+ */
+export function takeTokenFromUrl(search: string, hash: string): { token: string | null; url: string } {
+  const params = new URLSearchParams(search);
+  const fragment = hash.replace(/^#/, '').split('&').filter(Boolean);
+  const fromFragment = fragment.find((p) => p.startsWith('token='))?.slice('token='.length);
+  const token = (fromFragment && decodeURIComponent(fromFragment)) || params.get('token');
+  params.delete('token');
+  const query = params.toString();
+  const rest = fragment.filter((p) => !p.startsWith('token=')).join('&');
+  return { token, url: (query ? `?${query}` : '') + (rest ? `#${rest}` : '') };
+}
+
 export const authGuard = {
   /**
    * Chiama questo all'avvio dell'app per raccogliere il token
-   * dal query param ?token= (redirect dal Portal) o dal localStorage.
+   * da #token= o ?token= (redirect dal Portal) o dal localStorage. Va chiamato prima che
+   * parta il router.
    */
   init(): void {
-    const params = new URLSearchParams(window.location.search);
-    const tokenFromUrl = params.get('token');
+    const { token: tokenFromUrl, url } = takeTokenFromUrl(window.location.search, window.location.hash);
     if (tokenFromUrl) {
       localStorage.setItem(TOKEN_KEY, tokenFromUrl);
       const user = parseJwtPayload(tokenFromUrl);
@@ -76,10 +94,8 @@ export const authGuard = {
           setLanguageFromToken(user.preferred_language);
         }
       }
-      // Rimuove il token dall'URL per sicurezza
-      params.delete('token');
-      const newUrl = window.location.pathname + (params.toString() ? `?${params}` : '');
-      window.history.replaceState({}, '', newUrl);
+      // Rimuove subito il token dall'indirizzo (cronologia, Referer)
+      window.history.replaceState({}, '', window.location.pathname + url);
     } else {
       // Token già in localStorage - verifica preferenza lingua
       const user = this.getCurrentUser();

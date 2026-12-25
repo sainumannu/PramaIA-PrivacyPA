@@ -26,6 +26,7 @@ Questo file elenca quello che il team di PrivacyManager deve ancora fare per ris
 
 ## Già fatto
 
+- [x] **Token nel frammento** (regola 10), 25/12/2026: il frontend legge `#token=` (`takeTokenFromUrl()` in `frontend/src/services/authGuard.ts`, test in `authGuard.test.ts`) e accetta ancora `?token=`; `GET /api/health` dichiara `"token_in_fragment": true`, quindi il Portal apre l'app con `#token=` dalla prima versione installata che lo contiene.
 - [x] Controllo di `aud` (regola 1): c'era già.
 - [x] Nessun token nei log (regola 2): `redact_query()` nel middleware, `access_log=False`, test: commit `c3256eb`.
 
