@@ -1,6 +1,6 @@
 # IMPORTANTE — cose da fare: PrivacyManager
 
-**Aggiornato:** 22 dicembre 2026 · **Per:** il team di PrivacyManager
+**Aggiornato:** 26 dicembre 2026 · **Per:** il team di PrivacyManager
 
 Questo file elenca quello che il team di PrivacyManager deve ancora fare per rispettare le regole comuni della piattaforma PramaIA. Le regole, con il perché e gli esempi, sono in [`PramaIA-AppTemplate/IMPORTANTE_TODO.md`](../PramaIA-AppTemplate/IMPORTANTE_TODO.md): i numeri tra parentesi rimandano lì. Quando un punto è fatto, segnatelo qui.
 
@@ -23,6 +23,26 @@ Questo file elenca quello che il team di PrivacyManager deve ancora fare per ris
   - `LicenseService.APP_VERSION` è fisso a `"1.0.0"`: deve dare la versione installata (nel template `backend/version.py`, che legge `version.txt` scritto da `build-release.ps1` e installato da `installer.iss`).
   - Un file di licenza locale con firma errata, o senza firma, deve dare `SIGNATURE_INVALID` e non `LICENSE_MISSING`, con e senza Portal configurato (`LicenseSignatureError`, `_signature_invalid`).
   - Verifica: nel log di avvio compare `✅ License valid`.
+- [ ] **Log e assistenza** (regola 21, decisione del 26/12/2026). Servono:
+  - un log di installazione per ogni installazione o aggiornamento (`logs\install-*.log`);
+  - il codice della richiesta nei messaggi di errore e in ogni riga del log;
+  - in Impostazioni → Assistenza, come ultima scheda: dettaglio di debug a tempo senza riavvio e pacchetto per l'assistenza;
+  - la copia facoltativa al syslog, che non blocca mai l'app.
+
+  Copiare dal template, così come sono, i file elencati nella regola. Poi adattare `main.py`, `run_service.py` (o il file
+  d'avvio generato da `build-release.ps1`, se l'app ne ha uno), `portal_jwt.py`, `copilot/policy.py`, `apiClient.ts`,
+  `SettingsPage.tsx` e l'installer, come descritto lì. Verifica dopo l'installazione:
+  - `logs\install-*.log` contiene `[CONTROLLO] Servizio avviato`;
+  - il log dell'app inizia con le righe `Avvio |`;
+  - il pacchetto si scarica da Impostazioni → Assistenza e non contiene segreti.
+- [ ] **Stessa struttura delle altre app** (regola 22, decisione del 26/12/2026).
+  - Intestazione con gli stessi pulsanti nello stesso ordine e nessun pulsante proprio.
+  - Pagine comuni su `/`, `/settings` e `/guides`.
+  - Schede delle Impostazioni in quest'ordine: Utenti, Organigramma, Permessi, Configurazione, Licenza, Backup, Branding,
+    Assistenza. Le impostazioni proprie dell'app vanno in Configurazione.
+
+  Confrontare con un'app generata dal template e riportare le differenze. I componenti comuni modificati si propongono
+  nel template o si tolgono.
 
 ## Già fatto
 
